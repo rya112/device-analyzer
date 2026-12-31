@@ -19,7 +19,9 @@ jobs:
       - run: python3 ferramentas/empacotar.py
   windows:
     runs-on: windows-latest
+    timeout-minutes: 15
     strategy:
+      fail-fast: false
       matrix:
         shell: [powershell, pwsh]
     steps:

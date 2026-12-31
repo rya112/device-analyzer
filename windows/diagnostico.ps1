@@ -154,13 +154,14 @@ $fatos = [ordered]@{
         areaRemota = if ($null -eq $rdp) { $null } else { $rdp -eq 0 }
     }
 }
+# No PowerShell 5.1, um "if" sem "else" no fim da linha dentro de @{ } é erro de sintaxe.
 $secoes = @(
     [ordered]@{ titulo = 'Equipamento'; dados = [ordered]@{
-        Fabricante = if ($pc) { $pc.Manufacturer }; Modelo = if ($pc) { $pc.Model }; 'Placa-mãe' = if ($placa) { "$($placa.Manufacturer) $($placa.Product)" }
-        BIOS = if ($bios) { $bios.SMBIOSBIOSVersion }; Processador = (@($cpu | Where-Object { $_ } | ForEach-Object { "$($_.Name)".Trim() }) -join '; ')
+        Fabricante = $pc.Manufacturer; Modelo = $pc.Model; 'Placa-mãe' = "$($placa.Manufacturer) $($placa.Product)".Trim()
+        BIOS = $bios.SMBIOSBIOSVersion; Processador = (@($cpu | Where-Object { $_ } | ForEach-Object { "$($_.Name)".Trim() }) -join '; ')
         'Memória (GB)' = $totalMem; 'Módulos de memória' = (@($modulos | Where-Object { $_ } | ForEach-Object { "$(Converter-GB $_.Capacity) GB a $($_.Speed) MT/s" }) -join '; ')
         Vídeo = (@($video | Where-Object { $_ } | ForEach-Object { "$($_.Name) (driver $($_.DriverVersion))" }) -join '; ') } }
-    [ordered]@{ titulo = 'Sistema'; dados = [ordered]@{ Edição = if ($so) { $so.Caption }; Versão = Ler-Registro 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' 'DisplayVersion'; Compilação = $build; 'Dias ligado' = $dias
+    [ordered]@{ titulo = 'Sistema'; dados = [ordered]@{ Edição = $so.Caption; Versão = Ler-Registro 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' 'DisplayVersion'; Compilação = $build; 'Dias ligado' = $dias
         Antivírus = (@($avs | Where-Object { $_ } | ForEach-Object { $_.displayName }) -join '; ') } }
     if ($bateria.presente) { [ordered]@{ titulo = 'Bateria'; dados = [ordered]@{ 'Capacidade atual (%)' = $bateria.saudePct; Ciclos = $bateria.ciclos } } }
     [ordered]@{ titulo = 'Discos físicos'; linhas = @($discos | ForEach-Object { [ordered]@{ Modelo = $_.modelo; Tipo = $_.tipo; Conexão = $_.conexao; 'Tamanho (GB)' = $_.tamanhoGB; 'Desgaste (%)' = $_.desgastePct; 'Temperatura (°C)' = $_.tempC } }) }
