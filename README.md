@@ -47,7 +47,7 @@ Encontrou uma falha de segurança? Abra uma issue sem dados do seu aparelho.
 ## Publicar uma versão
 
 1. Altere `VERSION` seguindo o versionamento semântico, faça o commit e envie para `main`.
-2. Crie e envie a tag: `git tag v0.1.0 && git push origin v0.1.0`.
+2. Em [Actions > Release](https://github.com/rya112/device-analyzer/actions/workflows/release.yml), clique em **Run workflow**. A tag é criada a partir do arquivo `VERSION`.
 
 O GitHub Actions roda os testes no Windows e no Linux e só então publica a release com os pacotes e o `SHA256SUMS.txt`.
 

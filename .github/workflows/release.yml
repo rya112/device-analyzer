@@ -1,5 +1,6 @@
 name: Release
 on:
+  workflow_dispatch:  # botão "Run workflow": cria a tag a partir do arquivo VERSION
   push:
     tags: ['v*']
 permissions:
@@ -16,9 +17,9 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - name: Confere se a tag corresponde ao arquivo VERSION
-        run: test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+      - name: Confere se a origem corresponde ao arquivo VERSION
+        run: test "$GITHUB_REF" = "refs/tags/v$(cat VERSION)" || test "$GITHUB_EVENT_NAME $GITHUB_REF" = "workflow_dispatch refs/heads/main"
       - run: python3 ferramentas/empacotar.py
-      - run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
+      - run: gh release create "v$(cat VERSION)" dist/* --target "$GITHUB_SHA" --generate-notes --title "v$(cat VERSION)"
         env:
           GH_TOKEN: ${{ github.token }}
