@@ -1,0 +1,40 @@
+name: Testes
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: node --test testes/analise.test.js
+      - run: python3 -m unittest discover -v testes
+      - run: shellcheck -s sh android/*.sh
+      - run: python3 ferramentas/empacotar.py
+  windows:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        shell: [powershell, pwsh]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Gera um relatório real e confere o conteúdo
+        shell: pwsh
+        run: |
+          ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File windows/diagnostico.ps1 -NaoAbrir -SemAtualizacoes -Saida saida
+          if ($LASTEXITCODE) { exit 1 }
+          $html = Get-Content (Get-Item saida/*.html) -Raw -Encoding utf8
+          if ($html -notmatch '(?s)id="dados">\s*(\{.*?\})\s*</script>') { throw 'Dados não encontrados' }
+          $d = $Matches[1] | ConvertFrom-Json
+          $d.fatos | ConvertTo-Json -Depth 5
+          if (-not $d.fatos.volumes -or -not $d.fatos.memoria.totalGB) { throw 'Coleta incompleta' }
+          if ($d.secoes[0].titulo -ne 'Equipamento' -or $d.secoes[1].dados.'Edição' -notmatch 'Windows') { throw 'Seções incorretas' }
+          if ($null -eq $d.fatos.seguranca.firewall -or $null -eq $d.fatos.seguranca.uac) { throw 'Segurança não verificada' }

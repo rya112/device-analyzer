@@ -1,0 +1,4 @@
+relatorios/
+diagnostico-*.html
+dist/
+__pycache__/

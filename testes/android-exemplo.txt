@@ -1,0 +1,33 @@
+@@propriedades
+ro.product.manufacturer=Exemplo
+ro.product.model=Modelo "A" \ <b>1</b>
+ro.build.version.release=14
+ro.build.version.sdk=34
+ro.build.version.security_patch=2026-07-01
+ro.crypto.state=encrypted
+ro.boot.verifiedbootstate=green
+ro.boot.flash.locked=1
+@@bateria
+Current Battery Service state:
+  USB powered: true
+  status: 2
+  health: 2
+  level: 81
+  temperature: 312
+@@memoria
+MemTotal:        5812340 kB
+MemAvailable:    2101200 kB
+@@armazenamento
+Filesystem       1K-blocks     Used Available Use% Mounted on
+/dev/block/dm-41 113120256 104070636   9049620  92% /data
+@@ajustes
+depuracao_usb=1
+acessibilidade=com.exemplo.lanterna/com.exemplo.lanterna.Servico
+notificacoes=null
+@@administradores
+@@apps
+package:com.whatsapp  installer=com.android.vending
+package:com.exemplo.lanterna  installer=null
+@@permissoes
+com.whatsapp CAMERA RECORD_AUDIO 
+@@fim
