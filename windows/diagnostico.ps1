@@ -96,7 +96,8 @@ Write-Host 'Verificando segurança e eventos...'
 # productState: 0x1000 = proteção ativa; 0x10 = definições desatualizadas.
 $avs = Tentar { ,@(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntiVirusProduct) }
 $avAtivos = @($avs | Where-Object { $_ -and ($_.productState -band 0x1000) })
-$antivirus = if ($null -eq $avs) { $null } else { $avAtivos.Count -gt 0 }
+# Lista vazia não prova que falta antivírus (é o normal no Windows Server); nesse caso pergunta direto ao Defender.
+$antivirus = if (@($avs | Where-Object { $_ }).Count) { $avAtivos.Count -gt 0 } elseif (Tentar { (Get-MpComputerStatus).RealTimeProtectionEnabled }) { $true } else { $null }
 $avAtualizado = if ($avAtivos.Count) { @($avAtivos | Where-Object { -not ($_.productState -band 0x10) }).Count -gt 0 } else { $null }
 $firewall = Tentar { @(Get-NetFirewallProfile -PolicyStore ActiveStore | Where-Object { "$($_.Enabled)" -ne 'True' }).Count -eq 0 }
 # Propriedade do Explorer: dispensa administrador. 1 = protegido, 2 = sem proteção; os demais são estados intermediários.
